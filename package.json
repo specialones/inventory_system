@@ -1,0 +1,37 @@
+{
+  "name": "inventory-pro",
+  "version": "2.0.0",
+  "description": "Enhanced inventory management system with security and performance improvements",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "npx http-server -p 8080 -c-1",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint": "eslint src/**/*.js",
+    "format": "prettier --write src/**/*.js"
+  },
+  "keywords": [
+    "inventory",
+    "management",
+    "supabase",
+    "database"
+  ],
+  "author": "Inventory Pro Team",
+  "license": "MIT",
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "http-server": "^14.1.1",
+    "prettier": "^3.2.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "bugs": {
+    "url": ""
+  },
+  "homepage": "",
+  "dependencies": {}
+}
