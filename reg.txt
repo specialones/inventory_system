@@ -1,0 +1,3 @@
+<div class="demo-card">
+                        <p style="margin-top: 2px;">Or <a href="#" onclick="showRegisterModal()" style="color: var(--primary);">register a new account</a></p>
+                    </div>

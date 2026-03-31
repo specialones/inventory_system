@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Pro - Modern Inventory Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="app">
+        <div id="loading-overlay">
+            <div class="loading-spinner">
+                <i class="fas fa-circle-notch"></i>
+                <p>Loading...</p>
+            </div>
+        </div>
+
+        <!-- Login View -->
+        <div id="login-view" class="view">
+            <div class="login-container">
+                <div class="login-card">
+                    <div class="logo-section">
+                        <i class="fas fa-boxes-open logo-icon"></i>
+                        <h1>Inventory System</h1>
+                        <p class="subtitle">Sign in to manage your inventory</p>
+                    </div>
+                    <form id="login-form" class="login-form">
+                        <div class="form-group">
+                            <label for="username">Email</label>
+                            <input type="email" id="username" class="form-control" placeholder="Enter your email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+                        </div>
+                        <div id="login-error" class="error-message"></div>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In</button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="view">
+            <div class="dashboard-container">
+                <!-- Sidebar -->
+                <div class="sidebar">
+                    <div class="sidebar-header">
+                        <i class="fas fa-boxes-open"></i>
+                        <h2>Real-Time Inventory</h2>
+                    </div>
+                    <div class="user-info">
+                        <div class="avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="user-details">
+                            <h4 id="user-name">System Administrator</h4>
+                            <span id="user-role">Admin</span>
+                        </div>
+                    </div>
+                    <div class="sidebar-nav">
+                        <div class="nav-section">
+                            <span class="nav-section-title">MAIN MENU</span>
+                            <ul>
+                                <li class="nav-item active" data-view="dashboard">
+                                    <i class="fas fa-home"></i> Dashboard
+                                </li>
+                                <li class="nav-item" data-view="products">
+                                    <i class="fas fa-box"></i> Products
+                                </li>
+                                <li class="nav-item" data-view="categories">
+                                    <i class="fas fa-tags"></i> Categories
+                                </li>
+                                <li class="nav-item" data-view="buildings">
+                                    <i class="fas fa-building"></i> Buildings
+                                </li>
+                                <li class="nav-item" data-view="stock">
+                                    <i class="fas fa-exchange-alt"></i> Stock
+                                </li>
+                                <li class="nav-item" data-view="reports">
+                                    <i class="fas fa-chart-line"></i> Reports
+                                </li>
+                                <li class="nav-item" data-view="profile">
+                                    <i class="fas fa-user-cog"></i> Profile
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="sidebar-footer">
+                        <button id="logout-btn" class="btn-logout">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                        <div class="version">Version 1.0.0</div>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="main-content">
+                    <div class="content-header">
+                        <h1 class="page-title"></h1>
+                        <div class="date-display" id="current-date"></div>
+                        <div class="time-display" id="current-time"></div>
+                    </div>
+
+                    <!-- Dashboard Home Section -->
+                    <div id="dashboard-home" class="content-section active">
+                        <div id="stats-container" class="stats-grid">
+                            <!-- Stats loaded dynamically -->
+                        </div>
+                        <div id="dashboard-error" class="error-message"></div>
+                        
+                        <div class="dashboard-grid">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>Recent Stock Movements</h3>
+                                </div>
+                                <div class="card-body" id="recent-movements">
+                                    <!-- Movements loaded dynamically -->
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>Top Products by Stock</h3>
+                                </div>
+                                <div class="card-body" id="top-products">
+                                    <!-- Products loaded dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Products Section -->
+                    <div id="products-view" class="content-section">
+                        <div class="content-header">
+                            <h1 class="page-title">Products Management</h1>
+                            <button class="btn btn-primary" onclick="showProductModal()">
+                                <i class="fas fa-plus"></i> Add Product
+                            </button>
+                        </div>
+                        <div class="search-bar">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="product-search" placeholder="Search products by name or SKU...">
+                        </div>
+                        <div id="products-error" class="error-message"></div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Code</th>
+                                        <th>Name</th>
+                                        <th>Category</th>
+                                        <th>Building</th>
+                                        <th>Stock</th>
+                                        <th>Reorder</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="products-list">
+                                    <!-- Products loaded dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Categories Section -->
+                    <div id="categories-view" class="content-section">
+                        <div class="content-header">
+                            <h1 class="page-title">Categories Management</h1>
+                            <button class="btn btn-primary" onclick="showCategoryModal()">
+                                <i class="fas fa-plus"></i> Add Category
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Description</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="categories-list">
+                                    <!-- Categories loaded dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Buildings Section -->
+                    <div id="buildings-view" class="content-section">
+                        <div class="content-header">
+                            <h1 class="page-title">Buildings Management</h1>
+                            <button class="btn btn-primary" onclick="showBuildingModal()">
+                                <i class="fas fa-plus"></i> Add Building
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Address</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="buildings-list">
+                                    <!-- Buildings loaded dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Stock Section -->
+                    <div id="stock-view" class="content-section">
+                        <div class="content-header">
+                            <h1 class="page-title">Stock Management</h1>
+                        </div>
+                        <div id="low-stock-alert" class="alert alert-warning" style="display: none;"></div>
+                        
+                        <div class="stock-grid">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>Stock Adjustment</h3>
+                                </div>
+                                <div class="card-body">
+                                    <form id="stock-form">
+                                        <div class="form-group">
+                                            <label for="stock-product">Select Product</label>
+                                            <select id="stock-product" class="form-control" required>
+                                                <option value="">Select a product...</option>
+                                            </select>
+                                        </div>
+                                        <div id="stock-info" style="display: none;">
+                                            <div class="info-card">
+                                                <h4 id="current-stock">Current Stock: 0</h4>
+                                                <p id="reorder-level">Reorder Level: 0</p>
+                                            </div>
+                                            <div id="stock-warning" class="warning-message"></div>
+                                        </div>
+                                        <div class="btn-group">
+                                            <button type="button" class="btn-type active" data-type="IN">IN</button>
+                                            <button type="button" class="btn-type" data-type="OUT">OUT</button>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="stock-quantity">Quantity</label>
+                                            <input type="number" id="stock-quantity" class="form-control" min="1" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="stock-reference">Reference</label>
+                                            <input type="text" id="stock-reference" class="form-control" placeholder="e.g., PO-123, SALE-456">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="stock-notes">Notes</label>
+                                            <textarea id="stock-notes" class="form-control" rows="3"></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary btn-block">Apply Adjustment</button>
+                                        <button type="button" class="btn btn-secondary btn-block" onclick="App.clearStockForm()">Clear Form</button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>Stock Movement History</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="filter-bar">
+                                        <label for="movement-filter">Show:</label>
+                                        <select id="movement-filter" class="form-control" style="width: auto;">
+                                            <option value="all">All Products</option>
+                                            <option value="current">Current Product Only</option>
+                                        </select>
+                                    </div>
+                                    <div class="table-container">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Product</th>
+                                                    <th>Type</th>
+                                                    <th>Quantity</th>
+                                                    <th>Reference</th>
+                                                    <th>Notes</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="movements-list">
+                                                <!-- Movements loaded dynamically -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reports Section -->
+                    <div id="reports-view" class="content-section">
+                        <div class="content-header">
+                            <h1 class="page-title">Reports & Analytics</h1>
+                        </div>
+                        <div class="reports-grid">
+                            <div class="report-card" onclick="showReport('stock-summary')">
+                                <i class="fas fa-clipboard-list"></i>
+                                <h3>Stock Summary</h3>
+                                <p>Current stock levels for all products</p>
+                            </div>
+                            <div class="report-card" onclick="showReport('low-stock')">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <h3>Low Stock Report</h3>
+                                <p>Products below reorder level</p>
+                            </div>
+                            <div class="report-card" onclick="showReport('category-analysis')">
+                                <i class="fas fa-tags"></i>
+                                <h3>Category Analysis</h3>
+                                <p>Stock distribution by category</p>
+                            </div>
+                            <div class="report-card" onclick="showReport('building-analysis')">
+                                <i class="fas fa-building"></i>
+                                <h3>Building Analysis</h3>
+                                <p>Products grouped by building</p>
+                            </div>
+                            <div class="report-card" onclick="showReport('movement-history')">
+                                <i class="fas fa-history"></i>
+                                <h3>Movement History</h3>
+                                <p>Stock movement timeline</p>
+                            </div>
+                        </div>
+                        <div id="report-results" class="report-results" style="display: none;">
+                            <h2 id="report-title">Report</h2>
+                            <div id="report-content"></div>
+                        </div>
+                    </div>
+
+                    <!-- Profile Section -->
+                    <div id="profile-view" class="content-section">
+                        <div class="profile-container">
+                            <div class="profile-header">
+                                <div class="profile-avatar">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div class="profile-info">
+                                    <h2 id="profile-fullname">User Name</h2>
+                                    <p id="profile-username">user@example.com</p>
+                                    <span id="profile-role" class="profile-role">User</span>
+                                </div>
+                            </div>
+                            <div class="password-section">
+                                <h3>Change Password</h3>
+                                <form id="password-form">
+                                    <div class="form-group">
+                                        <label for="current-password">Current Password</label>
+                                        <input type="password" id="current-password" class="form-control" required>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="new-password">New Password</label>
+                                            <input type="password" id="new-password" class="form-control" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="confirm-password">Confirm New Password</label>
+                                            <input type="password" id="confirm-password" class="form-control" required>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Change Password</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Modal -->
+        <div id="product-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modal-title">Add Product</h2>
+                    <button class="close-btn" onclick="closeModal('product-modal')">&times;</button>
+                </div>
+                <form id="product-form">
+                    <input type="hidden" id="product-id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="product-sku">Code *</label>
+                            <input type="text" id="product-sku" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="product-name">Product Name *</label>
+                            <input type="text" id="product-name" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-description">Description</label>
+                        <textarea id="product-description" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="product-category">Category</label>
+                            <select id="product-category" class="form-control">
+                                <option value="">Select Category...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="product-building">Building</label>
+                            <select id="product-building" class="form-control">
+                                <option value="">Select Building...</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="product-stock">Initial Stock</label>
+                            <input type="number" id="product-stock" class="form-control" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="product-reorder">Reorder Level</label>
+                            <input type="number" id="product-reorder" class="form-control" min="0" value="10">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('product-modal')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Category Modal -->
+        <div id="category-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Add Category</h2>
+                    <button class="close-btn" onclick="closeModal('category-modal')">&times;</button>
+                </div>
+                <form id="category-form">
+                    <input type="hidden" id="category-id">
+                    <div class="form-group">
+                        <label for="category-name">Category Name *</label>
+                        <input type="text" id="category-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category-description">Description</label>
+                        <textarea id="category-description" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('category-modal')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Category</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Building Modal -->
+        <div id="building-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Add Building</h2>
+                    <button class="close-btn" onclick="closeModal('building-modal')">&times;</button>
+                </div>
+                <form id="building-form">
+                    <input type="hidden" id="building-id">
+                    <div class="form-group">
+                        <label for="building-name">Building Name *</label>
+                        <input type="text" id="building-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="building-address">Address</label>
+                        <textarea id="building-address" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('building-modal')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Building</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Register Modal -->
+        <div id="register-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Register New Account</h2>
+                    <button class="close-btn" onclick="closeModal('register-modal')">&times;</button>
+                </div>
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="reg-fullname">Full Name *</label>
+                        <input type="text" id="reg-fullname" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-email">Email *</label>
+                        <input type="email" id="reg-email" class="form-control" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reg-password">Password *</label>
+                            <input type="password" id="reg-password" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-confirm-password">Confirm Password *</label>
+                            <input type="password" id="reg-confirm-password" class="form-control" required>
+                        </div>
+                    </div>
+                    <div id="register-error" class="error-message"></div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('register-modal')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Register</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
